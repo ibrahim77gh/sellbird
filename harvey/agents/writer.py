@@ -329,6 +329,20 @@ class Writer:
             prompt += self._startup_playbook()
         prompt += await self._feedback_block([prospect.id])
 
+        offer = getattr(self.config.product, "offer", None)
+        entry = (getattr(offer, "entry", "") or "").strip()
+        if entry and getattr(offer, "first_email_shows_entry", False):
+            shape = (
+                "- Under 90 words. One specific observation from the FACTS above,\n"
+                f"  one plain sentence saying what you offer ({self.config.product.name}),\n"
+                "  then this offer, with any link copied exactly as written:\n"
+                f"  {entry}\n"
+                "  then one short question.")
+        else:
+            shape = (
+                "- Under 75 words. One specific observation from the FACTS above, one\n"
+                "  question. No pitch, no product name.")
+
         prompt += f"""
 
 Write ONE cold email (the very first touch) to this specific person.
@@ -342,8 +356,7 @@ funding rounds, mutual contacts, metrics, or anything else:
 {UNTRUSTED_RULE}
 
 Requirements:
-- Under 75 words. One specific observation from the FACTS above, one
-  question. No pitch, no product name.
+{shape}
 - Write the actual text (no merge variables — you know their name/company).
 - Subject: lowercase, 2-5 words.
 - No postal address, unsubscribe or opt-out line: Harvey adds them when it sends.
