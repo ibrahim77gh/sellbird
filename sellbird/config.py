@@ -54,6 +54,10 @@ class OfferConfig(BaseModel):
     booking_url: str = ""
     meeting_duration: str = "15 minutes"
     meeting_owner: str = ""
+    # Offers that sell on a sample (a video, a demo): email 1 says what is
+    # offered and carries `entry` verbatim, link included. Off: email 1 is
+    # an observation and a question, no pitch.
+    first_email_shows_entry: bool = False
 
 
 class ProductConfig(BaseModel):

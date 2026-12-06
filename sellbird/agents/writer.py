@@ -176,6 +176,24 @@ def offer_block(config) -> str:
             "it says so, and never promise anything else.")
 
 
+def sample_offer_shape(config) -> str:
+    """The email 1 shape for offers that sell on a sample (a video, a demo),
+    or "" when ``product.offer.first_email_shows_entry`` is off or there is no
+    entry: email 1 names what is offered and carries the entry verbatim."""
+    product = getattr(config, "product", None)
+    offer = getattr(product, "offer", None)
+    entry = str(getattr(offer, "entry", "") or "").strip()
+    if not entry or not getattr(offer, "first_email_shows_entry", False):
+        return ""
+    return (
+        "- 90 words at most. One specific finding from the FACTS, one plain sentence\n"
+        f"  saying what you offer ({getattr(product, 'name', '')}), then YOUR OFFER with any\n"
+        "  link copied exactly as written, then one short question.\n"
+        "- Write the actual text (no merge variables: you know their name/company).\n"
+        "- No sign-off and no name at the end: Sellbird adds the sender's first name.\n"
+        "- Subject: lowercase, 2-5 words.")
+
+
 def footer_rule(config, rules: str) -> str:
     """What the prompt says about the lines Sellbird adds when it sends.
 
@@ -620,7 +638,7 @@ class Writer:
                 "- Write the actual text (no merge variables: you know their name/company).")
             strict = "- Follow every STRICT EMAIL RULE above that the operator's rules don't replace."
         else:
-            shape = PERSONAL_SHAPE
+            shape = sample_offer_shape(self.config) or PERSONAL_SHAPE
             strict = "- Follow every STRICT EMAIL RULE above."
 
         prompt += f"""
